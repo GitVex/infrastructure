@@ -2,13 +2,11 @@
 #
 # Deploy as: Coolify -> Project -> + New Resource -> Git-based application with the
 # "Docker Compose" build pack, base directory /dagster. All services share one Compose
-# resource, so they reach each other by service name (dagster-db, user_code).
+# resource, so they reach each other by service name (dagster-db).
 #
-# User code is NOT built here: the hockey-pipelines repo pushes
-# ghcr.io/gitvex/hockey-pipelines to GHCR via GitHub Actions. That image must start
-# `dagster code-server` on port 4000 and define a HEALTHCHECK (webserver waits on it).
-# If the GHCR package is private, add registry credentials in Coolify.
-# To ship new pipeline code: push the image, then redeploy this resource.
+# User code is NOT built here: the code location is its own Coolify resource (the
+# hockey-pipeline compose in GitVex/Hockeymaster), reached over gRPC on the `coolify`
+# network as `hockey-pipeline:4000`, see workspace.yaml.
 #
 # Domain: set it on the `gatekeeper` service in Coolify's UI, never on `webserver`.
 # Dagster has no built-in login, so all traffic goes through oauth2-proxy, which logs
@@ -63,8 +61,6 @@ services:
     depends_on:
       dagster-db:
         condition: service_healthy
-      user_code:
-        condition: service_healthy
 
   daemon:
     build: .
@@ -81,8 +77,6 @@ services:
       start_period: 60s
     depends_on:
       dagster-db:
-        condition: service_healthy
-      user_code:
         condition: service_healthy
 
   gatekeeper:
