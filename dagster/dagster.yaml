@@ -19,5 +19,12 @@ run_launcher:
   module: dagster.core.launcher
   class: DefaultRunLauncher
 
+# A code-location deploy kills the runs inside it without marking them, and a dead run would
+# keep the hockey pipeline's single `dbt` pool slot forever (GitVex/Hockeymaster#170).
+run_monitoring:
+  enabled: true
+  max_runtime_seconds: 1800
+  free_slots_after_run_end_seconds: 300
+
 telemetry:
   enabled: false
